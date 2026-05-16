@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luyện Gõ Từ Vựng HSK 2 - Bài 6 & 7</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap');
+        
+        :root { 
+            --primary: #457b9d; 
+            --secondary: #1d3557; 
+            --bg: #f0f4f8; 
+            --correct: #2ecc71; 
+            --wrong: #e74c3c;
+            --hint-color: #f39c12;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: var(--bg); 
+            margin: 0; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+        }
+        
+        .container { 
+            background: white; 
+            width: 95%; 
+            max-width: 800px; 
+            padding: 35px; 
+            border-radius: 20px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+            text-align: center; 
+        }
+        
+        .screen { display: none; }
+        .active { display: block; animation: fadeIn 0.4s; }
+        
+        h1 { color: var(--secondary); margin-bottom: 20px; }
+        
+        /* Font chữ Hán Kaiti */
+        .chinese-text { 
+            font-family: "Kaiti", "STKaiti", "楷体", serif !important; 
+        }
+
+        .btn-main {
+            display: inline-block; background: var(--primary); color: white; border: none;
+            padding: 15px 35px; border-radius: 12px; font-size: 20px; font-weight: bold;
+            cursor: pointer; transition: 0.3s; margin-top: 20px;
+        }
+        .btn-main:hover { background: #1d3557; transform: translateY(-3px); }
+
+        /* Nút điều khiển giảng dạy */
+        .control-panel {
+            display: flex; justify-content: center; gap: 15px; margin-bottom: 20px;
+        }
+        .btn-control {
+            background: var(--primary); color: white; border: none; 
+            padding: 8px 20px; font-size: 16px; border-radius: 8px; cursor: pointer; transition: 0.2s;
+        }
+        .btn-control:hover { background: #1d3557; }
+        #btn-pause.paused { background: #f39c12; }
+        #btn-pause.paused:hover { background: #e67e22; }
+
+        /* QUIZ HEADER & TIMER */
+        .quiz-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px dashed #ddd;
+            font-size: 18px; font-weight: bold; color: var(--secondary);
+        }
+        
+        .timer-wrapper { 
+            position: relative; width: 100%; height: 25px; 
+            background: #e0e0e0; border-radius: 12px; margin-bottom: 20px; overflow: hidden; 
+        }
+        #progress { width: 100%; height: 100%; background: #2ecc71; transition: width 1s linear, background-color 0.5s; }
+        #timer-text { 
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); 
+            color: #fff; font-weight: bold; font-size: 14px; text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        /* HÌNH ẢNH MINH HỌA */
+        .img-box {
+            font-size: 80px; margin: 10px auto 20px; line-height: 1;
+            background: #e8f4f8; width: 130px; height: 130px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center; border: 4px solid var(--primary);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        /* QUESTION & INPUTS */
+        .question-vn {
+            font-size: 28px; font-weight: bold; color: var(--secondary); margin-bottom: 25px;
+        }
+
+        .input-group {
+            display: flex; flex-direction: column; gap: 15px; align-items: center; margin-bottom: 10px;
+        }
+
+        .input-field {
+            width: 90%; max-width: 500px; padding: 15px; border: 2px solid #ccc;
+            border-radius: 10px; font-size: 24px; text-align: center; outline: none; transition: 0.3s;
+            font-family: "Kaiti", "Segoe UI", sans-serif;
+        }
+        .input-field:focus { border-color: var(--primary); box-shadow: 0 0 10px rgba(69, 123, 157, 0.3); }
+
+        /* GỢI Ý */
+        .hint-box {
+            min-height: 35px; margin: 15px 0; font-size: 22px; font-weight: bold; color: var(--hint-color);
+            opacity: 0; transition: opacity 0.5s;
+        }
+        .hint-box.show { opacity: 1; }
+
+        /* KẾT QUẢ ĐÁP ÁN */
+        #feedback-area {
+            display: none; background: #fff5f5; border: 2px solid var(--primary);
+            padding: 20px; border-radius: 12px; margin-top: 20px; animation: fadeIn 0.5s;
+        }
+        .fb-status { font-size: 24px; font-weight: bold; margin-bottom: 10px; }
+        .fb-ans { font-size: 32px; color: var(--secondary); font-family: "Kaiti", serif; font-weight: bold; }
+        .fb-py { font-size: 20px; color: #d90429; font-weight: bold; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- MÀN HÌNH BẮT ĐẦU -->
+        <div id="start-screen" class="screen active">
+            <h1>✍️ LUYỆN TỪ VỰNG HSK 2</h1>
+            <p style="font-size: 18px; color: #555; margin-bottom: 30px;">
+                Nhìn nghĩa tiếng Việt và hình ảnh, gõ <b>Chữ Hán</b> hoặc <b>Pinyin</b> tương ứng.<br>
+                <b>Thời gian: 25s/câu</b>. Gợi ý sẽ xuất hiện sau 12 giây.<br>
+                <i>(Nếu gõ Pinyin, chỉ cần gõ chữ cái thường, không cần dấu. VD: kanjian)</i>
+            </p>
+            <input type="text" id="player-name" class="input-field" placeholder="Nhập tên của bạn..." style="font-size: 18px;">
+            <br>
+            <button class="btn-main" onclick="startGame()">Bắt Đầu Luyện Tập</button>
+        </div>
+
+        <!-- MÀN HÌNH LÀM BÀI -->
+        <div id="quiz-screen" class="screen">
+            <div class="quiz-header">
+                <span>👤 <span id="display-name"></span></span>
+                <span>Điểm: <span id="score">0</span></span>
+            </div>
+
+            <!-- NÚT ĐIỀU KHIỂN -->
+            <div class="control-panel">
+                <button id="btn-pause" class="btn-control" onclick="togglePause()">⏸ Tạm dừng</button>
+                <button id="btn-next" class="btn-control" onclick="forceNext()">⏭ Câu tiếp</button>
+            </div>
+
+            <div class="timer-wrapper">
+                <div id="progress"></div>
+                <div id="timer-text">25s</div>
+            </div>
+
+            <div id="q-counter" style="color: #888; font-style: italic; margin-bottom: 10px;">Câu 1/20</div>
+
+            <!-- Khung hình ảnh -->
+            <div class="img-box" id="visual-img">🚪</div>
+
+            <div class="question-vn" id="question-vn">Cửa; cánh cửa</div>
+
+            <!-- Khung Gợi ý -->
+            <div class="hint-box" id="hint-box">💡 Gợi ý: 门 (mén)</div>
+
+            <!-- Ô nhập liệu -->
+            <div class="input-group">
+                <input type="text" id="input-answer" class="input-field" placeholder="Gõ chữ Hán hoặc Pinyin..." autocomplete="off">
+            </div>
+
+            <button class="btn-main" id="btn-submit" onclick="checkAnswer()">Kiểm tra</button>
+
+            <!-- Khung kết quả -->
+            <div id="feedback-area">
+                <div id="fb-status" class="fb-status"></div>
+                <div style="font-size: 16px; color: #666; margin-bottom: 5px;">Đáp án chuẩn:</div>
+                <div class="fb-ans" id="fb-ans"></div>
+                <div class="fb-py" id="fb-py"></div>
+            </div>
+        </div>
+
+        <!-- MÀN HÌNH KẾT THÚC -->
+        <div id="end-screen" class="screen">
+            <h1>🎉 HOÀN THÀNH BÀI TẬP!</h1>
+            <div style="font-size: 60px; margin: 20px 0;">🏆</div>
+            <h2 style="font-size: 30px; color: var(--secondary);">Tổng điểm: <span id="final-score" style="color: var(--primary);">0</span></h2>
+            <button class="btn-main" onclick="location.reload()">Luyện tập lại</button>
+        </div>
+    </div>
+
+    <!-- Âm thanh -->
+    <audio id="snd-click" preload="auto"><source src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3" type="audio/mpeg"></audio>
+    <audio id="snd-win" preload="auto"><source src="https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3" type="audio/mpeg"></audio>
+    <audio id="snd-wrong" preload="auto"><source src="https://assets.mixkit.co/active_storage/sfx/2955/2955-preview.mp3" type="audio/mpeg"></audio>
+
+    <script>
+        const vocabList = [
+            { vi: "Cửa; cánh cửa", hz: "门", py: "mén", flatPy: ["men"], hint: "门 (mén)", img: "🚪" },
+            { vi: "Xe đạp", hz: "自行车", py: "zìxíngchē", flatPy: ["zixingche"], hint: "自 (zì)", img: "🚲" },
+            { vi: "Trông thấy; nhìn thấy", hz: "看见", py: "kànjiàn", flatPy: ["kanjian"], hint: "看 (kàn)", img: "👀" },
+            { vi: "Ngon; ngon miệng", hz: "好吃", py: "hǎochī", flatPy: ["haochi"], hint: "好 (hǎo)", img: "😋" },
+            { vi: "Thịt dê; thịt cừu", hz: "羊肉", py: "yángròu", flatPy: ["yangrou"], hint: "羊 (yáng)", img: "🐑" },
+            { vi: "Bởi vì; do", hz: "因为", py: "yīnwèi", flatPy: ["yinwei"], hint: "因 (yīn)", img: "🤔" },
+            { vi: "Cho nên; vậy nên", hz: "所以", py: "suǒyǐ", flatPy: ["suoyi"], hint: "所 (suǒ)", img: "➡️" },
+            { vi: "Bơi; bơi lội", hz: "游泳", py: "yóuyǒng", flatPy: ["youyong"], hint: "游 (yóu)", img: "🏊" },
+            { vi: "Thường xuyên; luôn luôn", hz: "经常", py: "jīngcháng", flatPy: ["jingchang"], hint: "经 (jīng)", img: "🔄" },
+            { vi: "Ki lô gam; cân", hz: "公斤", py: "gōngjīn", flatPy: ["gongjin"], hint: "公 (gōng)", img: "⚖️" },
+            { vi: "Phòng học; lớp học", hz: "教室", py: "jiàoshì", flatPy: ["jiaoshi"], hint: "教 (jiào)", img: "🏫" },
+            { vi: "Sân bay; phi trường", hz: "机场", py: "jīchǎng", flatPy: ["jichang"], hint: "机 (jī)", img: "🛫" },
+            { vi: "Công ty", hz: "公司", py: "gōngsī", flatPy: ["gongsi"], hint: "公 (gōng)", img: "🏢" },
+            { vi: "Xe buýt", hz: "公共汽车", py: "gōnggòng qìchē", flatPy: ["gonggongqiche", "gonggong qiche"], hint: "公 (gōng)", img: "🚌" },
+            { vi: "Xa", hz: "远", py: "yuǎn", flatPy: ["yuan"], hint: "远 (yuǎn)", img: "🔭" },
+            { vi: "Gần", hz: "近", py: "jìn", flatPy: ["jin"], hint: "近 (jìn)", img: "📍" },
+            { vi: "Nhanh; mau", hz: "快", py: "kuài", flatPy: ["kuai"], hint: "快 (kuài)", img: "⚡" },
+            { vi: "Chậm; chậm chạp", hz: "慢", py: "màn", flatPy: ["man"], hint: "慢 (màn)", img: "🐢" },
+            { vi: "Giờ; tiếng đồng hồ", hz: "小时", py: "xiǎoshí", flatPy: ["xiaoshi"], hint: "小 (xiǎo)", img: "⏳" },
+            { vi: "Đi; đi bộ", hz: "走路", py: "zǒulù", flatPy: ["zoulu"], hint: "走 (zǒu)", img: "🚶" }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+        let timeLeft = 25;
+        let timer;
+        let isChecking = false;
+        let isPaused = false;
+        const DEFAULT_TIME = 25;
+
+        // Cho phép ấn Enter ở ô Input để nộp bài
+        document.getElementById("input-answer").addEventListener("keypress", function(event) {
+            if (event.key === "Enter" && !isChecking && !isPaused) {
+                event.preventDefault();
+                checkAnswer();
+            }
+        });
+
+        function playSnd(id) {
+            const audio = document.getElementById(id);
+            if (audio) { audio.pause(); audio.currentTime = 0; audio.play().catch(() => {}); }
+        }
+
+        function startGame() {
+            const name = document.getElementById('player-name').value.trim();
+            if (name === "") { alert("Vui lòng nhập tên của bạn nhé!"); return; }
+            
+            playSnd('snd-click');
+            document.getElementById('display-name').innerText = name;
+            
+            vocabList.sort(() => Math.random() - 0.5);
+            
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('quiz-screen').classList.add('active');
+            
+            loadQuestion();
+        }
+
+        function togglePause() {
+            if (isChecking) return; // Đang hiện đáp án thì không cho pause
+            isPaused = !isPaused;
+            const btnPause = document.getElementById('btn-pause');
+            const inputField = document.getElementById('input-answer');
+            
+            if (isPaused) {
+                clearInterval(timer);
+                btnPause.innerHTML = "▶ Tiếp tục";
+                btnPause.classList.add("paused");
+                inputField.disabled = true; // Khóa không cho gõ
+            } else {
+                startTimer();
+                btnPause.innerHTML = "⏸ Tạm dừng";
+                btnPause.classList.remove("paused");
+                inputField.disabled = false;
+                inputField.focus();
+            }
+        }
+
+        function forceNext() {
+            if (isChecking) return; // Đang chờ qua câu thì không bấm
+            clearInterval(timer);
+            isPaused = false;
+            document.getElementById('btn-pause').innerHTML = "⏸ Tạm dừng";
+            document.getElementById('btn-pause').classList.remove("paused");
+            
+            // Xử lý báo lỗi giống như nộp bài sai
+            processResult(false, false, true); 
+        }
+
+        function loadQuestion() {
+            if (currentQ >= vocabList.length) {
+                endGame();
+                return;
+            }
+
+            isChecking = false;
+            isPaused = false;
+            const q = vocabList[currentQ];
+            
+            // Đặt lại các nút Pause
+            document.getElementById('btn-pause').innerHTML = "⏸ Tạm dừng";
+            document.getElementById('btn-pause').classList.remove("paused");
+
+            // Reset UI
+            document.getElementById('q-counter').innerText = `Câu ${currentQ + 1} / ${vocabList.length}`;
+            document.getElementById('visual-img').innerText = q.img;
+            document.getElementById('question-vn').innerText = q.vi;
+            document.getElementById('hint-box').innerText = `💡 Gợi ý: ${q.hint}`;
+            document.getElementById('hint-box').classList.remove('show');
+            
+            document.getElementById('input-answer').value = "";
+            document.getElementById('input-answer').disabled = false;
+            
+            document.getElementById('feedback-area').style.display = "none";
+            document.getElementById('btn-submit').style.display = "inline-block";
+            
+            setTimeout(() => document.getElementById('input-answer').focus(), 100);
+
+            timeLeft = DEFAULT_TIME;
+            updateTimerDisplay();
+            startTimer();
+        }
+
+        function startTimer() {
+            clearInterval(timer);
+            timer = setInterval(() => {
+                if (isPaused) return;
+
+                timeLeft--;
+                updateTimerDisplay();
+
+                if (timeLeft === 13) {
+                    document.getElementById('hint-box').classList.add('show');
+                }
+
+                const progressBar = document.getElementById('progress');
+                if (timeLeft <= 5) progressBar.style.backgroundColor = "#e74c3c";
+                else if (timeLeft <= 13) progressBar.style.backgroundColor = "#f39c12";
+                else progressBar.style.backgroundColor = "#2ecc71";
+
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    processResult(false, true, false); 
+                }
+            }, 1000);
+        }
+
+        function checkAnswer() {
+            if (isChecking || isPaused) return;
+            clearInterval(timer);
+            
+            const q = vocabList[currentQ];
+            const rawVal = document.getElementById('input-answer').value.trim();
+            const pyVal = rawVal.toLowerCase().replace(/\s/g, "");
+
+            const isHzCorrect = (rawVal === q.hz);
+            const isPyCorrect = q.flatPy.includes(pyVal);
+
+            if (isHzCorrect || isPyCorrect) {
+                processResult(true, false, false);
+            } else {
+                processResult(false, false, false);
+            }
+        }
+
+        function processResult(isCorrect, isTimeOut, isSkipped) {
+            isChecking = true;
+            document.getElementById('input-answer').disabled = true;
+            document.getElementById('btn-submit').style.display = "none";
+            
+            const q = vocabList[currentQ];
+            const fbArea = document.getElementById('feedback-area');
+            const statusDiv = document.getElementById('fb-status');
+            
+            fbArea.style.display = "block";
+            document.getElementById('fb-ans').innerText = q.hz;
+            document.getElementById('fb-py').innerText = q.py;
+
+            if (isCorrect) {
+                playSnd('snd-win');
+                score += 100;
+                document.getElementById('score').innerText = score;
+                statusDiv.innerText = "✨ Hoàn toàn chính xác!";
+                statusDiv.style.color = "var(--correct)";
+            } else {
+                playSnd('snd-wrong');
+                if (isTimeOut) {
+                    statusDiv.innerText = "⏱️ Hết giờ mất rồi!";
+                } else if (isSkipped) {
+                    statusDiv.innerText = "⏩ Đã bỏ qua câu hỏi!";
+                } else {
+                    statusDiv.innerText = "❌ Sai đáp án rồi!";
+                }
+                statusDiv.style.color = "var(--wrong)";
+            }
+
+            setTimeout(() => {
+                currentQ++;
+                loadQuestion();
+            }, 4000);
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('progress').style.width = (timeLeft / DEFAULT_TIME * 100) + "%";
+            document.getElementById('timer-text').innerText = timeLeft + "s";
+        }
+
+        function endGame() {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('end-screen').classList.add('active');
+            document.getElementById('final-score').innerText = score;
+        }
+    </script>
+</body>
+</html>
